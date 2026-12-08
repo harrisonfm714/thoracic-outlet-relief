@@ -54,10 +54,7 @@ test('a daily plan is stable and stays in bounds', () => {
   assert.equal(first[0], 'breath');
   assert.equal(first.at(-1), 'ulnar');
   const middle = first.slice(1, -1);
-  assert.ok(middle.length >= 6);
-  assert.ok(middle.includes('wall-b'));
-  assert.ok(middle.includes('scap-wall'));
-  assert.ok(middle.includes('w-raises'));
+  assert.ok(middle.length >= 5);
   assert.equal(middle.includes('couch'), false);
   assert.equal(middle.includes('neck-rotation') && middle.includes('levator'), false);
 });
@@ -80,6 +77,19 @@ test('Day A and Day B alternate and cover the flyer sheet together', () => {
   assert.ok(exercises.some((item) => item.id === 'lb-rotation'));
 });
 
+test('wall slides, raises, and push-ups spread across Day A and Day B', () => {
+  const dayA = new Set(dailyExercises('2026-12-09', 'beginner').map((item) => item.id));
+  const dayB = new Set(dailyExercises('2026-12-08', 'beginner').map((item) => item.id));
+  assert.equal(dayTrack('2026-12-09'), 'a');
+  assert.equal(dayTrack('2026-12-08'), 'b');
+  assert.ok(dayA.has('wall-b'));
+  assert.ok(dayA.has('w-raises'));
+  assert.equal(dayA.has('scap-wall'), false);
+  assert.ok(dayB.has('scap-wall'));
+  assert.equal(dayB.has('wall-b'), false);
+  assert.equal(dayB.has('w-raises'), false);
+});
+
 test('daily plan moves stretch before mobility before strength', () => {
   const plan = dailyExercises('2026-12-08', 'beginner');
   assert.equal(plan[0]?.id, 'breath');
@@ -92,12 +102,14 @@ test('daily plan moves stretch before mobility before strength', () => {
   for (let i = 1; i < ranks.length; i++) assert.ok(ranks[i]! >= ranks[i - 1]!);
 });
 
-test('advanced day uses the harder family steps', () => {
-  const ids = dailyExercises('2026-12-08', 'advanced').map((item) => item.id);
-  assert.ok(ids.includes('wall-angels'));
-  assert.ok(ids.includes('plank-protract'));
-  assert.ok(ids.includes('wty-raises'));
-  assert.equal(ids.includes('wall-b'), false);
+test('advanced day uses the harder family steps across Day A and Day B', () => {
+  const dayA = dailyExercises('2026-12-09', 'advanced').map((item) => item.id);
+  const dayB = dailyExercises('2026-12-08', 'advanced').map((item) => item.id);
+  assert.ok(dayA.includes('wall-angels'));
+  assert.ok(dayA.includes('wty-raises'));
+  assert.ok(dayB.includes('plank-protract'));
+  assert.equal(dayA.includes('wall-b'), false);
+  assert.equal(dayB.includes('scap-wall'), false);
 });
 
 test('lower back order is fixed', () => {

@@ -241,7 +241,8 @@ export const exercises: Exercise[] = [
     pose: 'wall',
     cue: 'control',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'wall-i',
@@ -254,7 +255,8 @@ export const exercises: Exercise[] = [
     pose: 'wall',
     cue: 'control',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'wall-angels',
@@ -267,7 +269,8 @@ export const exercises: Exercise[] = [
     pose: 'wall',
     cue: 'control',
     source: flyer,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'scap-wall',
@@ -280,7 +283,8 @@ export const exercises: Exercise[] = [
     pose: 'plank',
     cue: 'control',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'b',
   },
   {
     id: 'scap-quad',
@@ -293,7 +297,8 @@ export const exercises: Exercise[] = [
     pose: 'plank',
     cue: 'control',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'b',
   },
   {
     id: 'plank-protract',
@@ -306,7 +311,8 @@ export const exercises: Exercise[] = [
     pose: 'plank',
     cue: 'control',
     source: flyer,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'b',
   },
   {
     id: 'w-raises',
@@ -319,7 +325,8 @@ export const exercises: Exercise[] = [
     pose: 'wty',
     cue: 'control',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'wt-raises',
@@ -332,7 +339,8 @@ export const exercises: Exercise[] = [
     pose: 'wty',
     cue: 'control',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'wty-raises',
@@ -345,7 +353,8 @@ export const exercises: Exercise[] = [
     pose: 'wty',
     cue: 'control',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'ulnar',

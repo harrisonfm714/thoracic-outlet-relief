@@ -29,7 +29,7 @@ export default function TodayScreen() {
         <Title>{days === 1 ? '1 day streak' : `${days} day streak`}</Title>
         <Card>
           <Text style={{ color: theme.text, fontSize: 20 }}>Today · {dayTrackLabel(track)}</Text>
-          <Muted>{`About ${minutes} minutes · daily stretches every day, strength on alternating days`}</Muted>
+          <Muted>{`About ${minutes} minutes · stretches daily; wall / raises / push-ups and strength alternate`}</Muted>
           {plan.map((item) => (
             <Text key={item.id} style={{ color: theme.text, fontSize: 16 }}>{item.title}</Text>
           ))}

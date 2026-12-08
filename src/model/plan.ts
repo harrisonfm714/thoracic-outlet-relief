@@ -38,7 +38,9 @@ function sessionPool(level: Level, track: DayTrack): Exercise[] {
 
 export function dailyExercises(date: string, level: Level): Exercise[] {
   const track = dayTrack(date);
-  const families = FAMILIES.map((family) => bestInFamily(level, family)).filter((item): item is Exercise => !!item);
+  const families = FAMILIES.map((family) => bestInFamily(level, family))
+    .filter((item): item is Exercise => !!item)
+    .filter((item) => belongsOnTrack(item, track));
   const pool = sessionPool(level, track);
   const stretches = pool
     .filter((item) => movementPhase(item) === 'stretch')
@@ -47,7 +49,7 @@ export function dailyExercises(date: string, level: Level): Exercise[] {
     .filter((item) => movementPhase(item) === 'strength')
     .sort((a, b) => a.id.localeCompare(b.id));
 
-  // Daily stretches all land today; semi-daily strength for this track all land today.
+  // Daily stretches every session; wall/raises/push-ups and other strength spread across Day A/B.
   const middle = [...stretches, ...families, ...strengths].sort(byMovementPhase);
   const breath = exercises.find((item) => item.id === 'breath');
   const nerve = exercises.find((item) => item.id === 'ulnar');

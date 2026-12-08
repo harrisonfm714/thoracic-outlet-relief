@@ -185,12 +185,11 @@ export const exercises: Exercise[] = [
     title: 'Internal rotation band',
     category: 'shoulder',
     level: 'intermediate',
-    instruction: 'Shoulder raised, elbow at 90 degrees. Rotate until the palm faces down, then return. This stays in the library and is not part of the daily session.',
+    instruction: 'Shoulder raised, elbow at 90 degrees. Rotate until the palm faces down, then return.',
     dose: { kind: 'reps', seconds: 3, reps: 10, sets: 3, sides: 'affected' },
     pose: 'band',
     cue: 'control',
     source: flyer,
-    daily: 'exclude',
   },
   {
     id: 'prone',

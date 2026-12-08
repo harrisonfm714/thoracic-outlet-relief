@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, Muted, Title } from '@/components/ui';
 import { ORTHOTIC } from '@/model/orthotic';
-import { dailyExercises, exerciseMinutes } from '@/model/plan';
+import { dailyExercises, dayTrack, dayTrackLabel, exerciseMinutes } from '@/model/plan';
 import { dateKey, levelLabel, offeredLevel, orthoticLeft, recentRatings, streak, nextOrthoticMinutes } from '@/model/progress';
 import { useProgress } from '@/progress/store';
 import { theme } from '@/theme';
@@ -13,6 +13,7 @@ export default function TodayScreen() {
   const { ready, state, acceptOffer, declineOffer } = useProgress();
   if (!ready) return null;
   const today = dateKey(new Date());
+  const track = dayTrack(today);
   const plan = dailyExercises(today, state.activeLevel);
   const minutes = exerciseMinutes(plan);
   const days = streak(state.completions.map((item) => item.date), today);
@@ -24,11 +25,11 @@ export default function TodayScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <ScrollView contentContainerStyle={{ padding: 24, gap: 16 }}>
-        <Muted>{levelLabel(state.activeLevel)}</Muted>
+        <Muted>{`${levelLabel(state.activeLevel)} · ${dayTrackLabel(track)}`}</Muted>
         <Title>{days === 1 ? '1 day streak' : `${days} day streak`}</Title>
         <Card>
-          <Text style={{ color: theme.text, fontSize: 20 }}>Today</Text>
-          <Muted>{`About ${minutes} minutes`}</Muted>
+          <Text style={{ color: theme.text, fontSize: 20 }}>Today · {dayTrackLabel(track)}</Text>
+          <Muted>{`About ${minutes} minutes · daily stretches every day, strength on alternating days`}</Muted>
           {plan.map((item) => (
             <Text key={item.id} style={{ color: theme.text, fontSize: 16 }}>{item.title}</Text>
           ))}

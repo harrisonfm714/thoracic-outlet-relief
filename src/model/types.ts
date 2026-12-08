@@ -21,6 +21,10 @@ export type Dose =
       phases?: string[];
     };
 
+export type Cadence = 'daily' | 'semidaily';
+
+export type DayTrack = 'a' | 'b';
+
 export type Exercise = {
   id: string;
   title: string;
@@ -32,6 +36,10 @@ export type Exercise = {
   pose: string;
   cue: Cue;
   source: 'flyer' | 'added';
+  /** How often the care-plan sheet wants this move. Defaults to daily. */
+  frequency?: Cadence;
+  /** For semi-daily moves: which alternating day owns it. */
+  track?: DayTrack;
   daily?: 'exclude';
 };
 

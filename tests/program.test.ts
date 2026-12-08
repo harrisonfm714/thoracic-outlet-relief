@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { expandExercise } from '../src/model/expand.ts';
 import { exerciseById, exercises } from '../src/model/exercises.ts';
+import { dayTrack } from '../src/model/cadence.ts';
 import { lowerBackSteps, dailyExercises, flyerExercisesForLevel } from '../src/model/plan.ts';
 import { movementPhase } from '../src/model/phase.ts';
 import type { Level } from '../src/model/types.ts';
@@ -57,24 +58,25 @@ test('a daily plan is stable and stays in bounds', () => {
   assert.ok(middle.includes('wall-b'));
   assert.ok(middle.includes('scap-wall'));
   assert.ok(middle.includes('w-raises'));
-    assert.equal(middle.includes('couch'), false);
-    assert.equal(middle.includes('neck-rotation') && middle.includes('levator'), false);
+  assert.equal(middle.includes('couch'), false);
+  assert.equal(middle.includes('neck-rotation') && middle.includes('levator'), false);
 });
 
-test('flyer sheet exercises appear across the daily rotation', () => {
+test('Day A and Day B alternate and cover the flyer sheet together', () => {
+  assert.notEqual(dayTrack('2026-12-08'), dayTrack('2026-12-09'));
   const levels: Level[] = ['beginner', 'intermediate', 'advanced'];
   for (const level of levels) {
     const required = new Set(flyerExercisesForLevel(level).map((item) => item.id));
-    const seen = new Set<string>();
-    for (let day = 1; day <= 28; day++) {
-      const date = `2026-12-${String(day).padStart(2, '0')}`;
-      for (const item of dailyExercises(date, level)) seen.add(item.id);
-    }
+    const dayA = new Set(dailyExercises('2026-12-08', level).map((item) => item.id));
+    const dayB = new Set(dailyExercises('2026-12-09', level).map((item) => item.id));
+    assert.equal(dayA.has('neck-rotation') && dayA.has('levator'), false);
+    assert.equal(dayB.has('neck-rotation') && dayB.has('levator'), false);
+    const seen = new Set([...dayA, ...dayB]);
     for (const id of required) {
-      assert.equal(seen.has(id), true, `${id} missing from ${level} rotation`);
+      assert.equal(seen.has(id), true, `${id} missing from ${level} Day A+B`);
     }
   }
-  assert.ok(exercises.some((item) => item.id === 'band-ir' && item.daily !== 'exclude'));
+  assert.ok(exercises.some((item) => item.id === 'band-ir'));
   assert.ok(exercises.some((item) => item.id === 'lb-rotation'));
 });
 

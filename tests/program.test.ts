@@ -4,7 +4,7 @@ import test from 'node:test';
 import { expandExercise } from '../src/model/expand.ts';
 import { exerciseById, exercises } from '../src/model/exercises.ts';
 import { dayTrack } from '../src/model/cadence.ts';
-import { lowerBackSteps, dailyExercises, flyerExercisesForLevel } from '../src/model/plan.ts';
+import { lowerBackSteps, dailyExercises, flyerExercisesScheduledAtLevel } from '../src/model/plan.ts';
 import { movementPhase } from '../src/model/phase.ts';
 import type { Level } from '../src/model/types.ts';
 import {
@@ -59,11 +59,11 @@ test('a daily plan is stable and stays in bounds', () => {
   assert.equal(middle.includes('neck-rotation') && middle.includes('levator'), false);
 });
 
-test('Day A and Day B alternate and cover the flyer sheet together', () => {
+test('Day A and Day B alternate and cover scheduled flyer moves together', () => {
   assert.notEqual(dayTrack('2026-12-08'), dayTrack('2026-12-09'));
   const levels: Level[] = ['beginner', 'intermediate', 'advanced'];
   for (const level of levels) {
-    const required = new Set(flyerExercisesForLevel(level).map((item) => item.id));
+    const required = new Set(flyerExercisesScheduledAtLevel(level).map((item) => item.id));
     const dayA = new Set(dailyExercises('2026-12-08', level).map((item) => item.id));
     const dayB = new Set(dailyExercises('2026-12-09', level).map((item) => item.id));
     assert.equal(dayA.has('neck-rotation') && dayA.has('levator'), false);
@@ -88,6 +88,41 @@ test('wall slides, raises, and push-ups spread across Day A and Day B', () => {
   assert.ok(dayB.has('scap-wall'));
   assert.equal(dayB.has('wall-b'), false);
   assert.equal(dayB.has('w-raises'), false);
+});
+
+test('impingement strength progresses exclusively by level', () => {
+  const beginner = new Set([
+    ...dailyExercises('2026-12-08', 'beginner'),
+    ...dailyExercises('2026-12-09', 'beginner'),
+  ].map((item) => item.id));
+  assert.ok(beginner.has('scap-squeeze'));
+  assert.equal(beginner.has('band-er'), false);
+  assert.equal(beginner.has('prone'), false);
+  assert.ok(beginner.has('wall-b'));
+
+  const intermediate = new Set([
+    ...dailyExercises('2026-12-08', 'intermediate'),
+    ...dailyExercises('2026-12-09', 'intermediate'),
+  ].map((item) => item.id));
+  assert.ok(intermediate.has('band-er'));
+  assert.ok(intermediate.has('band-pull'));
+  assert.ok(intermediate.has('band-ir'));
+  assert.equal(intermediate.has('scap-squeeze'), false);
+  assert.equal(intermediate.has('prone'), false);
+  assert.ok(intermediate.has('wall-i'));
+  assert.equal(intermediate.has('wall-angels'), false);
+
+  const advanced = new Set([
+    ...dailyExercises('2026-12-08', 'advanced'),
+    ...dailyExercises('2026-12-09', 'advanced'),
+  ].map((item) => item.id));
+  assert.ok(advanced.has('prone'));
+  assert.ok(advanced.has('wall-angels'));
+  assert.ok(advanced.has('plank-protract'));
+  assert.ok(advanced.has('wty-raises'));
+  assert.equal(advanced.has('scap-squeeze'), false);
+  assert.equal(advanced.has('band-er'), false);
+  assert.equal(advanced.has('wall-b'), false);
 });
 
 test('daily plan moves stretch before mobility before strength', () => {

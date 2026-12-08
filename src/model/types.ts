@@ -40,6 +40,12 @@ export type Exercise = {
   frequency?: Cadence;
   /** For semi-daily moves: which alternating day owns it. */
   track?: DayTrack;
+  /**
+   * Exclusive shoulder-load ladder from the impingement sheet:
+   * beginner scap squeeze → intermediate bands → advanced prone
+   * (wall angels / plank protraction come from the wall & scap families).
+   */
+  progression?: 'impingement';
   daily?: 'exclude';
 };
 

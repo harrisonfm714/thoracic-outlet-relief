@@ -1,12 +1,19 @@
-import { belongsOnTrack, dayTrack, type DayTrack } from './cadence.ts';
+import { belongsOnTrack, dayTrack } from './cadence.ts';
 import { expandExercise } from './expand.ts';
-import { exercises } from './exercises.ts';
+import { exerciseById, exercises } from './exercises.ts';
 import { lowerBack } from './lowerBack.ts';
 import { byMovementPhase, movementPhase } from './phase.ts';
-import type { Exercise, Level, Step } from './types.ts';
+import type { DayTrack, Exercise, Level, Step } from './types.ts';
 
 const RANK: Record<Level, number> = { beginner: 0, intermediate: 1, advanced: 2 };
 const FAMILIES = ['wall', 'scap', 'wty'] as const;
+
+/** Impingement-sheet strength ladder: only the active level's block is scheduled. */
+const IMPINGEMENT_STRENGTH: Record<Level, string[]> = {
+  beginner: ['scap-squeeze'],
+  intermediate: ['band-er', 'band-pull', 'band-ir'],
+  advanced: ['prone'],
+};
 
 function bestInFamily(level: Level, family: string): Exercise | undefined {
   return exercises
@@ -14,7 +21,7 @@ function bestInFamily(level: Level, family: string): Exercise | undefined {
     .sort((a, b) => RANK[b.level] - RANK[a.level])[0];
 }
 
-/** Flyer / care-plan exercises that belong in the program for this level. */
+/** Flyer / care-plan exercises available at this level (including lower-level sheet items). */
 export function flyerExercisesForLevel(level: Level): Exercise[] {
   return exercises.filter(
     (item) =>
@@ -22,6 +29,25 @@ export function flyerExercisesForLevel(level: Level): Exercise[] {
       item.daily !== 'exclude' &&
       RANK[item.level] <= RANK[level],
   );
+}
+
+/** Flyer moves that should actually appear in sessions at this level (exclusive ladders applied). */
+export function flyerExercisesScheduledAtLevel(level: Level): Exercise[] {
+  const familyIds = new Set(
+    FAMILIES.map((family) => bestInFamily(level, family)?.id).filter((id): id is string => !!id),
+  );
+  const tier = new Set(IMPINGEMENT_STRENGTH[level]);
+  return flyerExercisesForLevel(level).filter((item) => {
+    if (item.progression === 'impingement') return tier.has(item.id);
+    if (item.family) return familyIds.has(item.id);
+    return true;
+  });
+}
+
+function impingementStrength(level: Level, track: DayTrack): Exercise[] {
+  return IMPINGEMENT_STRENGTH[level]
+    .map((id) => exerciseById(id))
+    .filter((item): item is Exercise => !!item && belongsOnTrack(item, track));
 }
 
 function sessionPool(level: Level, track: DayTrack): Exercise[] {
@@ -32,6 +58,7 @@ function sessionPool(level: Level, track: DayTrack): Exercise[] {
       item.category !== 'nerve' &&
       item.category !== 'breath' &&
       !item.family &&
+      item.progression !== 'impingement' &&
       belongsOnTrack(item, track),
   );
 }
@@ -45,12 +72,13 @@ export function dailyExercises(date: string, level: Level): Exercise[] {
   const stretches = pool
     .filter((item) => movementPhase(item) === 'stretch')
     .sort((a, b) => a.id.localeCompare(b.id));
-  const strengths = pool
+  // Neck isometrics and other non-ladder control work still follow RANK <= level.
+  const otherStrength = pool
     .filter((item) => movementPhase(item) === 'strength')
     .sort((a, b) => a.id.localeCompare(b.id));
+  const sheetStrength = impingementStrength(level, track);
 
-  // Daily stretches every session; wall/raises/push-ups and other strength spread across Day A/B.
-  const middle = [...stretches, ...families, ...strengths].sort(byMovementPhase);
+  const middle = [...stretches, ...families, ...sheetStrength, ...otherStrength].sort(byMovementPhase);
   const breath = exercises.find((item) => item.id === 'breath');
   const nerve = exercises.find((item) => item.id === 'ulnar');
   return [breath, ...middle, nerve].filter((item): item is Exercise => !!item);

@@ -8,6 +8,8 @@ const images: Record<string, number> = {
   rearDelt: require('../../assets/images/exercises/rearDelt.jpg'),
   squeeze: require('../../assets/images/exercises/squeeze.jpg'),
   band: require('../../assets/images/exercises/band.jpg'),
+  bandPull: require('../../assets/images/exercises/bandPull.jpg'),
+  bandIr: require('../../assets/images/exercises/bandIr.jpg'),
   prone: require('../../assets/images/exercises/prone.jpg'),
   wall: require('../../assets/images/exercises/wall.jpg'),
   wty: require('../../assets/images/exercises/wty.jpg'),
@@ -15,6 +17,7 @@ const images: Record<string, number> = {
   nerve: require('../../assets/images/exercises/nerve.jpg'),
   lowBack: require('../../assets/images/exercises/lowBack.jpg'),
   knee: require('../../assets/images/exercises/knee.jpg'),
+  // Lower-back extras without flyer photos keep prior stills.
   pigeon: require('../../assets/images/exercises/pigeon.jpg'),
   couch: require('../../assets/images/exercises/couch.jpg'),
   frog: require('../../assets/images/exercises/frog.jpg'),

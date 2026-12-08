@@ -31,7 +31,7 @@ export function Pose({ name }: { name: string }) {
   if (photo) {
     return (
       <View style={styles.frame}>
-        <Image source={photo} style={styles.photo} contentFit="cover" transition={200} accessibilityLabel={`${name} demonstration`} />
+        <Image source={photo} style={styles.photo} contentFit="contain" transition={200} accessibilityLabel={`${name} demonstration`} />
       </View>
     );
   }

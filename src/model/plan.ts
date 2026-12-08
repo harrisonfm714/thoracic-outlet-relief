@@ -1,7 +1,7 @@
 import { expandExercise } from './expand.ts';
 import { exercises, LONG_NECK } from './exercises.ts';
 import { lowerBack } from './lowerBack.ts';
-import { byMovementPhase } from './phase.ts';
+import { byMovementPhase, movementPhase } from './phase.ts';
 import type { Exercise, Level, Step } from './types.ts';
 
 const RANK: Record<Level, number> = { beginner: 0, intermediate: 1, advanced: 2 };
@@ -16,12 +16,6 @@ function hash(value: string): number {
   return h >>> 0;
 }
 
-function rotate<T>(items: T[], seed: number): T[] {
-  if (items.length === 0) return items;
-  const index = seed % items.length;
-  return items.slice(index).concat(items.slice(0, index));
-}
-
 function bestInFamily(level: Level, family: string): Exercise | undefined {
   return exercises
     .filter((item) => item.family === family && RANK[item.level] <= RANK[level])
@@ -32,49 +26,59 @@ function hasLong(ids: string[], id: string): boolean {
   return LONG_NECK.includes(id as (typeof LONG_NECK)[number]) && LONG_NECK.some((long) => ids.includes(long));
 }
 
-export function dailyExercises(date: string, level: Level): Exercise[] {
-  const seed = hash(`${date}:${level}`);
-  const required = FAMILIES.map((family) => bestInFamily(level, family)).filter((item): item is Exercise => !!item);
-  const used = new Set(required.map((item) => item.id));
-  const pool = exercises.filter(
+/** Flyer / care-plan exercises that belong in daily work for this level (band-ir stays library-only). */
+export function flyerExercisesForLevel(level: Level): Exercise[] {
+  return exercises.filter(
     (item) =>
+      item.source === 'flyer' &&
       item.daily !== 'exclude' &&
-      !item.family &&
-      item.category !== 'breath' &&
-      item.category !== 'nerve' &&
       RANK[item.level] <= RANK[level],
   );
-  const neck = rotate(
-    pool.filter((item) => item.category === 'neck'),
-    seed,
-  );
-  const shoulder = rotate(
-    pool.filter((item) => item.category === 'shoulder'),
-    seed,
-  );
-  const low = rotate(
-    pool.filter((item) => item.category === 'lowBack'),
-    seed,
-  );
-  const chosen = [...required];
+}
 
-  const take = (list: Exercise[], limit: number) => {
-    for (const item of list) {
-      if (chosen.length >= limit) return;
-      if (used.has(item.id) || hasLong(chosen.map((entry) => entry.id), item.id)) continue;
-      chosen.push(item);
-      used.add(item.id);
-    }
-  };
+function flyerPool(level: Level): Exercise[] {
+  return flyerExercisesForLevel(level).filter(
+    (item) => item.category !== 'nerve' && item.category !== 'breath' && !item.family,
+  );
+}
 
-  take(neck, 5);
-  take(shoulder.filter((item) => item.id === 'pec' || item.id === 'band-er').concat(shoulder), 5);
-  take(low, 5);
-  take(neck.concat(shoulder), 4);
-  const capped = chosen.slice(0, 6).sort(byMovementPhase);
+function pickWindow(list: Exercise[], start: number, count: number, used: Set<string>): Exercise[] {
+  if (list.length === 0 || count <= 0) return [];
+  const out: Exercise[] = [];
+  for (let i = 0; i < list.length && out.length < count; i++) {
+    const item = list[(start + i) % list.length]!;
+    if (used.has(item.id)) continue;
+    if (hasLong([...used, ...out.map((entry) => entry.id)], item.id)) continue;
+    out.push(item);
+  }
+  return out;
+}
+
+export function dailyExercises(date: string, level: Level): Exercise[] {
+  const seed = hash(`${date}:${level}`);
+  const families = FAMILIES.map((family) => bestInFamily(level, family)).filter((item): item is Exercise => !!item);
+  const pool = flyerPool(level);
+  // Only one of the two long neck holds per day; alternate which one is eligible.
+  const longPreferred = LONG_NECK[seed % LONG_NECK.length]!;
+  const stretches = pool
+    .filter((item) => movementPhase(item) === 'stretch')
+    .filter((item) => !LONG_NECK.includes(item.id as (typeof LONG_NECK)[number]) || item.id === longPreferred)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const strengths = pool
+    .filter((item) => movementPhase(item) === 'strength')
+    .sort((a, b) => a.id.localeCompare(b.id));
+
+  const used = new Set(families.map((item) => item.id));
+  // Pull enough flyer stretches/strength each day that a short cycle covers the whole sheet.
+  const stretchPick = pickWindow(stretches, seed % Math.max(stretches.length, 1), 4, used);
+  for (const item of stretchPick) used.add(item.id);
+  const strengthPick = pickWindow(strengths, (seed + 17) % Math.max(strengths.length, 1), 3, used);
+  for (const item of strengthPick) used.add(item.id);
+
+  const middle = [...stretchPick, ...families, ...strengthPick].sort(byMovementPhase);
   const breath = exercises.find((item) => item.id === 'breath');
   const nerve = exercises.find((item) => item.id === 'ulnar');
-  return [breath, ...capped, nerve].filter((item): item is Exercise => !!item);
+  return [breath, ...middle, nerve].filter((item): item is Exercise => !!item);
 }
 
 export function dailySteps(date: string, level: Level): Step[] {

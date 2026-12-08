@@ -1,6 +1,7 @@
 import { expandExercise } from './expand.ts';
 import { exercises, LONG_NECK } from './exercises.ts';
 import { lowerBack } from './lowerBack.ts';
+import { byMovementPhase } from './phase.ts';
 import type { Exercise, Level, Step } from './types.ts';
 
 const RANK: Record<Level, number> = { beginner: 0, intermediate: 1, advanced: 2 };
@@ -70,7 +71,7 @@ export function dailyExercises(date: string, level: Level): Exercise[] {
   take(shoulder.filter((item) => item.id === 'pec' || item.id === 'band-er').concat(shoulder), 5);
   take(low, 5);
   take(neck.concat(shoulder), 4);
-  const capped = chosen.slice(0, 6);
+  const capped = chosen.slice(0, 6).sort(byMovementPhase);
   const breath = exercises.find((item) => item.id === 'breath');
   const nerve = exercises.find((item) => item.id === 'ulnar');
   return [breath, ...capped, nerve].filter((item): item is Exercise => !!item);

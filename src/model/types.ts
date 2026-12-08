@@ -43,7 +43,10 @@ export type Step = {
   detail: string;
   seconds: number;
   pose: string;
+  rest?: boolean;
 };
+
+export type MovementPhase = 'breath' | 'stretch' | 'mobility' | 'strength' | 'nerve';
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 

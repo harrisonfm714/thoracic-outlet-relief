@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Text } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { playCompleteChime } from '@/audio/completeChime';
 import { Pose } from '@/components/pose';
 import { Button, Muted, Screen, Title } from '@/components/ui';
 import { dailySteps, lowerBackSteps } from '@/model/plan';
@@ -11,6 +12,20 @@ import { dateKey } from '@/model/progress';
 import type { Step } from '@/model/types';
 import { useProgress } from '@/progress/store';
 import { theme } from '@/theme';
+
+const BETWEEN_SECONDS = 5;
+
+type BetweenState = {
+  finishedTitle: string;
+  finishedNumber: number;
+  totalExercises: number;
+  nextTitle?: string;
+};
+
+function isExerciseComplete(from: number, list: Step[]): boolean {
+  if (from >= list.length - 1) return true;
+  return list[from].exerciseId !== list[from + 1].exerciseId;
+}
 
 export default function SessionScreen() {
   const { track } = useLocalSearchParams<{ track?: string }>();
@@ -21,14 +36,43 @@ export default function SessionScreen() {
   const [left, setLeft] = useState(steps[0]?.seconds ?? 0);
   const [running, setRunning] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
-  const indexRef = useRef(index);
-  const runningRef = useRef(running);
+  const [between, setBetween] = useState<BetweenState | null>(null);
+  const [betweenLeft, setBetweenLeft] = useState(BETWEEN_SECONDS);
+
+  const indexRef = useRef(0);
+  const runningRef = useRef(true);
+  const betweenActiveRef = useRef(false);
   const armed = useRef(true);
+  const betweenArmed = useRef(false);
   const autoRef = useRef(state.autoAdvance);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
-  indexRef.current = index;
-  runningRef.current = running;
-  autoRef.current = state.autoAdvance;
+  const stepsRef = useRef(steps);
+  const lowerRef = useRef(lower);
+
+  useEffect(() => {
+    indexRef.current = index;
+  }, [index]);
+
+  useEffect(() => {
+    runningRef.current = running;
+  }, [running]);
+
+  useEffect(() => {
+    betweenActiveRef.current = between !== null;
+  }, [between]);
+
+  useEffect(() => {
+    autoRef.current = state.autoAdvance;
+  }, [state.autoAdvance]);
+
+  useEffect(() => {
+    stepsRef.current = steps;
+  }, [steps]);
+
+  useEffect(() => {
+    lowerRef.current = lower;
+  }, [lower]);
+
   const step = steps[index];
   const exerciseCount = new Set(steps.map((item) => item.exerciseId)).size;
   const exerciseNumber = new Set(steps.slice(0, index + 1).map((item) => item.exerciseId)).size;
@@ -40,22 +84,70 @@ export default function SessionScreen() {
     }
   }
 
-  function advance(from: number) {
+  function goToNextStep(from: number) {
     clearPending();
+    const list = stepsRef.current;
     if (from !== indexRef.current) return;
-    if (from >= steps.length - 1) {
-      router.replace({ pathname: '/complete', params: { track: lower ? 'lower' : 'daily' } });
+    if (from >= list.length - 1) {
+      router.replace({ pathname: '/complete', params: { track: lowerRef.current ? 'lower' : 'daily' } });
       return;
     }
-    const next = steps[from + 1];
+    const next = list[from + 1];
     armed.current = true;
+    setBetween(null);
     setIndex(from + 1);
     setLeft(next.seconds);
     setRunning(true);
   }
 
+  function openBetween(from: number) {
+    const list = stepsRef.current;
+    const finishedIds = new Set(list.slice(0, from + 1).map((item) => item.exerciseId));
+    const total = new Set(list.map((item) => item.exerciseId)).size;
+    const next = from < list.length - 1 ? list[from + 1] : undefined;
+    setRunning(false);
+    betweenArmed.current = true;
+    setBetween({
+      finishedTitle: list[from].title,
+      finishedNumber: finishedIds.size,
+      totalExercises: total,
+      nextTitle: next?.title,
+    });
+    setBetweenLeft(BETWEEN_SECONDS);
+    if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void playCompleteChime();
+  }
+
+  function finishStep(from: number) {
+    clearPending();
+    if (from !== indexRef.current) return;
+    if (betweenActiveRef.current) return;
+    if (isExerciseComplete(from, stepsRef.current)) {
+      openBetween(from);
+      return;
+    }
+    goToNextStep(from);
+  }
+
+  function leaveBetween() {
+    goToNextStep(indexRef.current);
+  }
+
   useEffect(() => {
     const timer = setInterval(() => {
+      if (betweenActiveRef.current) {
+        setBetweenLeft((current) => {
+          if (current > 1) return current - 1;
+          if (betweenArmed.current) {
+            betweenArmed.current = false;
+            pending.current = setTimeout(() => {
+              goToNextStep(indexRef.current);
+            }, 40);
+          }
+          return 0;
+        });
+        return;
+      }
       if (!runningRef.current) return;
       setLeft((current) => {
         if (current > 1) return current - 1;
@@ -64,7 +156,11 @@ export default function SessionScreen() {
           if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           if (autoRef.current) {
             const from = indexRef.current;
-            pending.current = setTimeout(() => advance(from), 400);
+            pending.current = setTimeout(() => {
+              if (from !== indexRef.current || betweenActiveRef.current) return;
+              if (isExerciseComplete(from, stepsRef.current)) openBetween(from);
+              else goToNextStep(from);
+            }, 400);
           }
         }
         return 0;
@@ -72,40 +168,97 @@ export default function SessionScreen() {
     }, 1000);
     return () => {
       clearInterval(timer);
-      clearPending();
+      if (pending.current) {
+        clearTimeout(pending.current);
+        pending.current = null;
+      }
     };
-  }, [steps.length]);
+    // Mount-once session clock; live values are read from refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function skipExercise() {
     clearPending();
-    const id = steps[index].exerciseId;
-    const nextIndex = steps.findIndex((item, itemIndex) => itemIndex > index && item.exerciseId !== id);
-    if (nextIndex === -1) {
-      router.replace({ pathname: '/complete', params: { track: lower ? 'lower' : 'daily' } });
-      return;
+    const list = stepsRef.current;
+    const id = list[indexRef.current].exerciseId;
+    let lastOfExercise = indexRef.current;
+    for (let i = indexRef.current; i < list.length; i++) {
+      if (list[i].exerciseId !== id) break;
+      lastOfExercise = i;
     }
-    armed.current = true;
-    setIndex(nextIndex);
-    setLeft(steps[nextIndex].seconds);
-    setRunning(true);
+    setIndex(lastOfExercise);
+    indexRef.current = lastOfExercise;
+    openBetween(lastOfExercise);
   }
 
   if (!step) return null;
+
+  if (between) {
+    const progress = between.finishedNumber / between.totalExercises;
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
+        <Screen>
+          <Muted>Day progress</Muted>
+          <Title>Well done</Title>
+          <Muted>{`${between.finishedTitle} finished`}</Muted>
+          <View
+            style={{
+              height: 12,
+              borderRadius: 999,
+              backgroundColor: theme.line,
+              overflow: 'hidden',
+            }}
+          >
+            <View
+              style={{
+                width: `${Math.round(progress * 100)}%`,
+                height: '100%',
+                backgroundColor: theme.accent,
+              }}
+            />
+          </View>
+          <Text style={{ color: theme.text, fontSize: 22, textAlign: 'center' }}>
+            {`${between.finishedNumber} of ${between.totalExercises} movements`}
+          </Text>
+          <Muted>{between.nextTitle ? `Next: ${between.nextTitle}` : 'Session complete next'}</Muted>
+          <Text
+            style={{
+              color: theme.text,
+              fontSize: 64,
+              fontVariant: ['tabular-nums'],
+              textAlign: 'center',
+            }}
+          >
+            {betweenLeft}
+          </Text>
+          <Button label={between.nextTitle ? 'Continue' : 'Finish'} onPress={leaveBetween} />
+        </Screen>
+      </SafeAreaView>
+    );
+  }
+
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <Screen>
         <Muted>{`Exercise ${exerciseNumber} of ${exerciseCount}`}</Muted>
-        <Title>{step.title}</Title>
-        <Muted>{step.instruction}</Muted>
-        <Muted>{step.form}</Muted>
+        <Title>{step.rest ? 'Rest' : step.title}</Title>
+        <Muted>{step.rest ? `${step.title} · 30 second pause` : step.instruction}</Muted>
+        {step.rest ? null : <Muted>{step.form}</Muted>}
         <Pose name={step.pose} />
         <Muted>{step.detail}</Muted>
+        {step.rest ? <Muted>{step.instruction}</Muted> : null}
         <Text style={{ color: theme.text, fontSize: 72, fontVariant: ['tabular-nums'], textAlign: 'center' }}>{clock}</Text>
         <Button label={running ? 'Pause' : 'Resume'} quiet onPress={() => setRunning((value) => !value)} />
-        <Button label="Next" onPress={() => advance(index)} />
-        <Button label="Skip" quiet onPress={skipExercise} />
+        <Button
+          label={step.rest ? 'Skip rest' : 'Next'}
+          onPress={() => {
+            if (left > 0) armed.current = false;
+            finishStep(index);
+          }}
+        />
+        <Button label="Skip exercise" quiet onPress={skipExercise} />
         {confirmLeave ? (
           <Button label="Leave without saving" quiet onPress={() => router.back()} />
         ) : (

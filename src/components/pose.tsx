@@ -1,11 +1,12 @@
-import { View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
+import { poseImage } from '@/model/poseImages';
 import { theme } from '@/theme';
 
-export function Pose({ name }: { name: string }) {
+function StickFigure({ name }: { name: string }) {
   return (
-    <View style={{ width: 160, height: 120, alignSelf: 'center', flexShrink: 0 }}>
     <Svg width="100%" height="100%" viewBox="0 0 160 120" accessibilityRole="image">
       <Line x1="80" y1="18" x2="80" y2="78" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
       <Circle cx="80" cy="14" r="8" stroke={theme.text} strokeWidth="2" fill="none" />
@@ -22,6 +23,43 @@ export function Pose({ name }: { name: string }) {
       <Line x1="80" y1="78" x2="62" y2="108" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
       <Line x1="80" y1="78" x2="98" y2="108" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
     </Svg>
+  );
+}
+
+export function Pose({ name }: { name: string }) {
+  const photo = poseImage(name);
+  if (photo) {
+    return (
+      <View style={styles.frame}>
+        <Image source={photo} style={styles.photo} contentFit="cover" transition={200} accessibilityLabel={`${name} demonstration`} />
+      </View>
+    );
+  }
+  return (
+    <View style={styles.fallback}>
+      <StickFigure name={name} />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  frame: {
+    width: '100%',
+    aspectRatio: 16 / 10,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: theme.card,
+    borderWidth: 1,
+    borderColor: theme.line,
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
+  },
+  fallback: {
+    width: 160,
+    height: 120,
+    alignSelf: 'center',
+    flexShrink: 0,
+  },
+});

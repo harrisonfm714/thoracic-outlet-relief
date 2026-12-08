@@ -4,6 +4,7 @@ import test from 'node:test';
 import { expandExercise } from '../src/model/expand.ts';
 import { exerciseById } from '../src/model/exercises.ts';
 import { lowerBackSteps, dailyExercises } from '../src/model/plan.ts';
+import { movementPhase } from '../src/model/phase.ts';
 import {
   acceptLevel,
   declineLevel,
@@ -15,22 +16,33 @@ import {
   streak,
 } from '../src/model/progress.ts';
 
-test('neck rotation is forty holds of 30 seconds', () => {
+test('neck rotation is forty holds of 30 seconds with rests between sets', () => {
   const steps = expandExercise(exerciseById('neck-rotation')!);
-  assert.equal(steps.length, 40);
-  assert.ok(steps.every((step) => step.seconds === 30));
+  const work = steps.filter((step) => !step.rest);
+  const rests = steps.filter((step) => step.rest);
+  assert.equal(work.length, 40);
+  assert.ok(work.every((step) => step.seconds === 30));
+  assert.ok(rests.length > 0);
+  assert.ok(rests.every((step) => step.seconds === 30));
 });
 
-test('ulnar glide is fifteen 10-second reps', () => {
+test('ulnar glide is fifteen 10-second reps with rests between sets', () => {
   const steps = expandExercise(exerciseById('ulnar')!);
-  assert.equal(steps.length, 15);
-  assert.ok(steps.every((step) => step.seconds === 10));
+  const work = steps.filter((step) => !step.rest);
+  const rests = steps.filter((step) => step.rest);
+  assert.equal(work.length, 15);
+  assert.ok(work.every((step) => step.seconds === 10));
+  assert.equal(rests.length, 2);
+  assert.ok(rests.every((step) => step.seconds === 30));
 });
 
-test('banded external rotation uses 3-second pauses', () => {
+test('banded external rotation uses 3-second pauses and rests between sets', () => {
   const steps = expandExercise(exerciseById('band-er')!);
-  assert.equal(steps.length, 30);
-  assert.ok(steps.every((step) => step.seconds === 3));
+  const work = steps.filter((step) => !step.rest);
+  const rests = steps.filter((step) => step.rest);
+  assert.equal(work.length, 30);
+  assert.ok(work.every((step) => step.seconds === 3));
+  assert.equal(rests.length, 2);
 });
 
 test('a daily plan is stable and stays in bounds', () => {
@@ -47,6 +59,18 @@ test('a daily plan is stable and stays in bounds', () => {
   assert.equal(middle.includes('band-ir'), false);
   assert.equal(middle.includes('couch'), false);
   assert.equal(middle.includes('neck-rotation') && middle.includes('levator'), false);
+});
+
+test('daily plan moves stretch before mobility before strength', () => {
+  const plan = dailyExercises('2026-12-08', 'beginner');
+  assert.equal(plan[0]?.id, 'breath');
+  assert.equal(plan.at(-1)?.id, 'ulnar');
+  const middle = plan.slice(1, -1);
+  const ranks = middle.map((item) => {
+    const phase = movementPhase(item);
+    return phase === 'stretch' ? 1 : phase === 'mobility' ? 2 : 3;
+  });
+  for (let i = 1; i < ranks.length; i++) assert.ok(ranks[i]! >= ranks[i - 1]!);
 });
 
 test('advanced day uses the harder family steps', () => {

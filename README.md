@@ -1,56 +1,25 @@
-# Welcome to your Expo app 👋
+# Thoracic Outlet Relief
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A dark home-screen app for a personal neck, shoulder, and nerve care plan.
 
-## Get started
+## Use it on an iPhone
 
-1. Install dependencies
+1. Publish this repo to GitHub as `thoracic-outlet-relief` and enable Pages from the included workflow. The site is the `dist` folder from `npx expo export --platform web`, and the address is `https://<your-user>.github.io/thoracic-outlet-relief/`.
+2. Open that link in Safari.
+3. Tap Share, then Add to Home Screen.
 
-   ```bash
-   npm install
-   ```
+The icon opens full screen. This computer does not need to stay on. Streak, level, and settings stay in that home-screen app. Open it once on a connection after an update so the phone can fetch the new version.
 
-2. Start the app
+Lock-screen reminders are saved for a later native install. This version does not buzz you. Work-mode breaks are parked for that same later install.
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it here
 
 ```bash
-npm run reset-project
+npm install
+npm test
+npm run web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## What a day does
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Today lists one session for the date. It starts with five breaths, includes the current wall, scap push-up, and W/T/Y step, and ends with the ulnar nerve glide. After 10 finished sessions the app asks whether to try the next level. It does not change the level unless you say yes. The cervical orthotic is a separate timer, up to three times a week. Lower back is optional and does not change the streak.

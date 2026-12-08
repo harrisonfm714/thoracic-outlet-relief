@@ -1,0 +1,27 @@
+import { View } from 'react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
+
+import { theme } from '@/theme';
+
+export function Pose({ name }: { name: string }) {
+  return (
+    <View style={{ width: 160, height: 120, alignSelf: 'center', flexShrink: 0 }}>
+    <Svg width="100%" height="100%" viewBox="0 0 160 120" accessibilityRole="image">
+      <Line x1="80" y1="18" x2="80" y2="78" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
+      <Circle cx="80" cy="14" r="8" stroke={theme.text} strokeWidth="2" fill="none" />
+      {name === 'neckSide' ? <Line x1="80" y1="14" x2="58" y2="28" stroke={theme.text} strokeWidth="2" /> : null}
+      {name === 'neckTurn' ? <Path d="M88 14h16" stroke={theme.text} strokeWidth="2" /> : null}
+      {name === 'breath' ? <Path d="M68 48c8 10 16 10 24 0" stroke={theme.text} strokeWidth="2" fill="none" /> : null}
+      {name === 'wall' || name === 'wty' || name === 'plank' ? (
+        <Path d="M58 36h44M62 52h36" stroke={theme.text} strokeWidth="2" />
+      ) : null}
+      {name === 'band' || name === 'squeeze' ? <Path d="M52 40c20 16 36 16 56 0" stroke={theme.text} strokeWidth="2" fill="none" /> : null}
+      {name === 'nerve' ? <Path d="M96 28c12 8 18 8 22 20" stroke={theme.text} strokeWidth="2" fill="none" /> : null}
+      <Line x1="80" y1="40" x2="52" y2="58" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
+      <Line x1="80" y1="40" x2="108" y2="58" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
+      <Line x1="80" y1="78" x2="62" y2="108" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
+      <Line x1="80" y1="78" x2="98" y2="108" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
+    </Svg>
+    </View>
+  );
+}

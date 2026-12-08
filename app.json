@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "thoracic-outlet-relief",
+    "name": "Thoracic Outlet Relief",
     "slug": "thoracic-outlet-relief",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "thoracicoutletrelief",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#101614",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -20,15 +20,21 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "static",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Thoracic Outlet Relief",
+      "shortName": "Relief",
+      "display": "standalone",
+      "themeColor": "#101614",
+      "backgroundColor": "#101614"
     },
     "plugins": [
       "expo-router",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#101614",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

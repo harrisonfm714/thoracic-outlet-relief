@@ -103,7 +103,8 @@ export const exercises: Exercise[] = [
     pose: 'trap',
     cue: 'stretch',
     source: flyer,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'scalene',
@@ -115,7 +116,8 @@ export const exercises: Exercise[] = [
     pose: 'neckSide',
     cue: 'stretch',
     source: added,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'b',
   },
   {
     id: 'lb-rotation',
@@ -127,7 +129,8 @@ export const exercises: Exercise[] = [
     pose: 'lowBack',
     cue: 'stretch',
     source: flyer,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'lumbar',
@@ -139,7 +142,8 @@ export const exercises: Exercise[] = [
     pose: 'knee',
     cue: 'stretch',
     source: flyer,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'b',
   },
   {
     id: 'pec',
@@ -163,7 +167,8 @@ export const exercises: Exercise[] = [
     pose: 'rearDelt',
     cue: 'stretch',
     source: flyer,
-    frequency: 'daily',
+    frequency: 'semidaily',
+    track: 'a',
   },
   {
     id: 'scap-squeeze',

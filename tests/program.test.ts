@@ -90,6 +90,27 @@ test('wall slides, raises, and push-ups spread across Day A and Day B', () => {
   assert.equal(dayB.has('w-raises'), false);
 });
 
+test('pec and short neck stay daily; overlapping stretches alternate', () => {
+  const dayA = new Set(dailyExercises('2026-12-09', 'beginner').map((item) => item.id));
+  const dayB = new Set(dailyExercises('2026-12-08', 'beginner').map((item) => item.id));
+  assert.ok(dayA.has('pec') && dayB.has('pec'));
+  assert.ok(dayA.has('neck-flex-rot') && dayB.has('neck-flex-rot'));
+  assert.ok(dayA.has('neck-rotation'));
+  assert.ok(dayA.has('upper-trap'));
+  assert.ok(dayA.has('post-delt'));
+  assert.ok(dayA.has('lb-rotation'));
+  assert.equal(dayA.has('levator'), false);
+  assert.equal(dayA.has('scalene'), false);
+  assert.equal(dayA.has('lumbar'), false);
+  assert.ok(dayB.has('levator'));
+  assert.ok(dayB.has('scalene'));
+  assert.ok(dayB.has('lumbar'));
+  assert.equal(dayB.has('neck-rotation'), false);
+  assert.equal(dayB.has('upper-trap'), false);
+  assert.equal(dayB.has('post-delt'), false);
+  assert.equal(dayB.has('lb-rotation'), false);
+});
+
 test('impingement strength progresses exclusively by level', () => {
   const beginner = new Set([
     ...dailyExercises('2026-12-08', 'beginner'),

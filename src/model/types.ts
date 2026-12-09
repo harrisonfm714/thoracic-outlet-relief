@@ -82,6 +82,7 @@ export type ProgressState = {
   askThreshold: number;
   orthoticUses: OrthoticUse[];
   lowerBackDate?: string;
+  neckCareDate?: string;
   autoAdvance: boolean;
   reminderEnabled: boolean;
   reminderHour: number;

@@ -10,25 +10,33 @@ import { theme } from '@/theme';
 
 export default function CompleteScreen() {
   const { track } = useLocalSearchParams<{ track?: string }>();
-  const lower = track === 'lower';
-  const { completeDaily, finishLowerBack } = useProgress();
+  const optional = track === 'lower' || track === 'neck';
+  const { completeDaily, finishLowerBack, finishNeckCare } = useProgress();
   const [rating, setRating] = useState<Rating | undefined>();
   const [saved, setSaved] = useState(false);
 
   function done() {
     if (!saved) {
-      if (lower) finishLowerBack();
+      if (track === 'lower') finishLowerBack();
+      else if (track === 'neck') finishNeckCare();
       else completeDaily(rating);
       setSaved(true);
     }
     router.replace('/');
   }
 
+  const title =
+    track === 'lower'
+      ? 'Lower back session complete'
+      : track === 'neck'
+        ? 'Neck care complete'
+        : 'Session complete';
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <Screen>
-        <Title>{lower ? 'Lower back session complete' : 'Session complete'}</Title>
-        {lower ? null : (
+        <Title>{title}</Title>
+        {optional ? null : (
           <>
             <Muted>How did it feel?</Muted>
             <View style={{ flexDirection: 'row', gap: 8 }}>

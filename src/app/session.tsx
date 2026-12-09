@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { playCompleteChime } from '@/audio/completeChime';
 import { Pose } from '@/components/pose';
 import { Button, Muted, Screen, Title } from '@/components/ui';
-import { dailySteps, lowerBackSteps } from '@/model/plan';
+import { dailySteps, lowerBackSteps, neckCareSteps } from '@/model/plan';
 import { dateKey } from '@/model/progress';
 import type { Step } from '@/model/types';
 import { useProgress } from '@/progress/store';
@@ -27,11 +27,23 @@ function isExerciseComplete(from: number, list: Step[]): boolean {
   return list[from].exerciseId !== list[from + 1].exerciseId;
 }
 
+function sessionTrack(track?: string): 'daily' | 'lower' | 'neck' {
+  if (track === 'lower') return 'lower';
+  if (track === 'neck') return 'neck';
+  return 'daily';
+}
+
+function stepsForTrack(track: 'daily' | 'lower' | 'neck', level: Parameters<typeof dailySteps>[1]): Step[] {
+  if (track === 'lower') return lowerBackSteps();
+  if (track === 'neck') return neckCareSteps();
+  return dailySteps(dateKey(new Date()), level);
+}
+
 export default function SessionScreen() {
   const { track } = useLocalSearchParams<{ track?: string }>();
-  const lower = track === 'lower';
+  const session = sessionTrack(track);
   const { state } = useProgress();
-  const steps: Step[] = lower ? lowerBackSteps() : dailySteps(dateKey(new Date()), state.activeLevel);
+  const steps: Step[] = stepsForTrack(session, state.activeLevel);
   const [index, setIndex] = useState(0);
   const [left, setLeft] = useState(steps[0]?.seconds ?? 0);
   const [running, setRunning] = useState(true);
@@ -47,7 +59,7 @@ export default function SessionScreen() {
   const autoRef = useRef(state.autoAdvance);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stepsRef = useRef(steps);
-  const lowerRef = useRef(lower);
+  const sessionRef = useRef(session);
 
   useEffect(() => {
     indexRef.current = index;
@@ -70,8 +82,8 @@ export default function SessionScreen() {
   }, [steps]);
 
   useEffect(() => {
-    lowerRef.current = lower;
-  }, [lower]);
+    sessionRef.current = session;
+  }, [session]);
 
   const step = steps[index];
   const exerciseCount = new Set(steps.map((item) => item.exerciseId)).size;
@@ -89,7 +101,7 @@ export default function SessionScreen() {
     const list = stepsRef.current;
     if (from !== indexRef.current) return;
     if (from >= list.length - 1) {
-      router.replace({ pathname: '/complete', params: { track: lowerRef.current ? 'lower' : 'daily' } });
+      router.replace({ pathname: '/complete', params: { track: sessionRef.current } });
       return;
     }
     const next = list[from + 1];

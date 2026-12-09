@@ -5,7 +5,7 @@ import { expandExercise } from '../src/model/expand.ts';
 import { exerciseById, exercises } from '../src/model/exercises.ts';
 import { dayTrack } from '../src/model/cadence.ts';
 import { focusChips, todayCompleted, totalSessions, trackProfile, weekDays } from '../src/model/home.ts';
-import { lowerBackSteps, dailyExercises, flyerExercisesScheduledAtLevel } from '../src/model/plan.ts';
+import { lowerBackSteps, neckCareSteps, dailyExercises, flyerExercisesScheduledAtLevel } from '../src/model/plan.ts';
 import { movementPhase } from '../src/model/phase.ts';
 import type { Level } from '../src/model/types.ts';
 import {
@@ -196,6 +196,20 @@ test('lower back order is fixed', () => {
     'Ab-wheel rollouts',
     'Hanging leg raises',
   ]);
+});
+
+test('optional neck care is the Intermediate flyer isometrics', () => {
+  const titles = [...new Set(neckCareSteps().map((step) => step.title))];
+  assert.deepEqual(titles, [
+    'Isometric neck extension',
+    'Isometric neck lateral extension',
+    'Isometric neck flexion',
+  ]);
+  for (const id of ['iso-extension', 'iso-lateral', 'iso-flexion'] as const) {
+    const dayA = dailyExercises('2026-12-08', 'intermediate').map((item) => item.id);
+    const dayB = dailyExercises('2026-12-09', 'intermediate').map((item) => item.id);
+    assert.equal(dayA.includes(id) || dayB.includes(id), false);
+  }
 });
 
 test('level changes only when accepted', () => {

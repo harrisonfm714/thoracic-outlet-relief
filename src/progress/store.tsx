@@ -24,6 +24,7 @@ type Store = {
   setReminder: (enabled: boolean, hour: number, minute: number) => void;
   finishOrthotic: (minutes: number) => void;
   finishLowerBack: () => void;
+  finishNeckCare: () => void;
   resetProgress: () => void;
 };
 
@@ -61,6 +62,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         orthoticUses: [...current.orthoticUses, { date: dateKey(new Date()), minutes }],
       })),
     finishLowerBack: () => setState((current) => ({ ...current, lowerBackDate: dateKey(new Date()) })),
+    finishNeckCare: () => setState((current) => ({ ...current, neckCareDate: dateKey(new Date()) })),
     resetProgress: () =>
       setState((current) => ({
         ...emptyProgress(),

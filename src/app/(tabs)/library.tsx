@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Muted, Title } from '@/components/ui';
 import { exercises } from '@/model/exercises';
 import { lowerBack } from '@/model/lowerBack';
+import { neckCare } from '@/model/neckCare';
 import type { Level } from '@/model/types';
 import { levelColor, theme } from '@/theme';
 
@@ -23,7 +24,13 @@ export default function LibraryScreen() {
     ['Shoulder', exercises.filter((item) => item.category === 'shoulder')],
     ['Low back', [...exercises.filter((item) => item.category === 'lowBack'), ...lowerBack]],
     ['Nerve glides', exercises.filter((item) => item.category === 'nerve')],
-    ['Orthotic', [{ id: 'orthotic', title: 'Cervical orthotic', level: 'beginner' as Level }]],
+    [
+      'Orthotic & neck care',
+      [
+        { id: 'orthotic', title: 'Cervical orthotic', level: 'beginner' as Level },
+        ...neckCare.map((item) => ({ id: item.id, title: item.title, level: item.level })),
+      ],
+    ],
   ] as const;
 
   return (

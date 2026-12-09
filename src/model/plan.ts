@@ -2,6 +2,7 @@ import { belongsOnTrack, dayTrack } from './cadence.ts';
 import { expandExercise } from './expand.ts';
 import { exerciseById, exercises } from './exercises.ts';
 import { lowerBack } from './lowerBack.ts';
+import { neckCare } from './neckCare.ts';
 import { byMovementPhase, movementPhase } from './phase.ts';
 import type { DayTrack, Exercise, Level, Step } from './types.ts';
 
@@ -90,6 +91,10 @@ export function dailySteps(date: string, level: Level): Step[] {
 
 export function lowerBackSteps(): Step[] {
   return lowerBack.flatMap(expandExercise);
+}
+
+export function neckCareSteps(): Step[] {
+  return neckCare.flatMap(expandExercise);
 }
 
 export function exerciseMinutes(items: Exercise[]): number {

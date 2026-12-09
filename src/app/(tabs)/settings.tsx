@@ -52,7 +52,7 @@ export default function SettingsScreen() {
         ) : (
           <Button label="Reset progress" quiet onPress={() => setConfirm(true)} />
         )}
-        <Text style={{ color: theme.danger }}>Reset clears streak, ratings, orthotic uses, and the lower-back date.</Text>
+        <Text style={{ color: theme.danger }}>Reset clears streak, ratings, orthotic uses, and optional session dates.</Text>
       </ScrollView>
     </SafeAreaView>
   );

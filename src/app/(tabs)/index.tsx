@@ -228,6 +228,16 @@ export default function TodayScreen() {
           {orthoticRemaining > 0 ? (
             <Button label="Start orthotic" quiet onPress={() => router.push('/orthotic')} />
           ) : null}
+          <View style={styles.rowBetween}>
+            <Text style={styles.sectionTitle}>Neck isometrics</Text>
+            <Muted>{state.neckCareDate ? state.neckCareDate : 'Optional'}</Muted>
+          </View>
+          <Muted>Extension, lateral, and flexion holds from the Intermediate flyer. Not part of the timed daily session.</Muted>
+          <Button
+            label="Start neck care"
+            quiet
+            onPress={() => router.push({ pathname: '/session', params: { track: 'neck' } })}
+          />
         </Card>
 
         <Card>

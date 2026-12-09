@@ -46,6 +46,17 @@ export const lowerBack: Exercise[] = [
     source: 'added',
   },
   {
+    id: 'hamstring',
+    title: 'Hamstring stretch',
+    category: 'lowBack',
+    level: 'beginner',
+    instruction: 'Sit or stand with one heel forward, knee soft. Hinge from the hips with a long spine until the back of the thigh stretches. Switch sides.',
+    dose: { kind: 'hold', seconds: 45, sets: 2, sides: 'both' },
+    pose: 'hamstring',
+    cue: 'stretch',
+    source: 'added',
+  },
+  {
     id: 'lat',
     title: 'Lat stretch',
     category: 'lowBack',

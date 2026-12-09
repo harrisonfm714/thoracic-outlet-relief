@@ -20,6 +20,7 @@ Demonstration stills prefer the care-plan flyer PDFs / screenshots from Wellbein
 | breath.jpg | Wikimedia: Diaphragmatic breathing.gif (CC0) |
 | pigeon.jpg | Wikimedia: Kapotasana - Pigeon pose.jpg (CC BY 2.0) |
 | deepSquat.jpg | Wikimedia: Upaveśāsana.jpg (CC BY-SA 4.0) |
+| hamstring.jpg | CDC Growing Stronger hamstring stretch GIF (public domain) |
 | lat.jpg | Wikimedia: Balasana.JPG (CC BY-SA 4.0) |
 | forearm.jpg | Wikimedia: Exercise Wrist Flexor Stretch.png (CC BY-SA 4.0) |
 | couch.jpg | CDC Growing Stronger hamstring stretch GIF (public domain) |

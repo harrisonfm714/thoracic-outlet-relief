@@ -7,9 +7,14 @@ import { Muted, Title } from '@/components/ui';
 import { exercises } from '@/model/exercises';
 import { lowerBack } from '@/model/lowerBack';
 import type { Level } from '@/model/types';
-import { theme } from '@/theme';
+import { levelColor, theme } from '@/theme';
 
 const FILTERS = ['all', 'beginner', 'intermediate', 'advanced'] as const;
+
+function filterColor(item: (typeof FILTERS)[number]): string {
+  if (item === 'all') return theme.accent;
+  return levelColor(item);
+}
 
 export default function LibraryScreen() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
@@ -28,7 +33,7 @@ export default function LibraryScreen() {
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           {FILTERS.map((item) => (
             <Pressable key={item} onPress={() => setFilter(item)}>
-              <Text style={{ color: filter === item ? theme.accent : theme.muted, fontSize: 16 }}>
+              <Text style={{ color: filter === item ? filterColor(item) : theme.muted, fontSize: 16 }}>
                 {item === 'all' ? 'All' : item[0].toUpperCase() + item.slice(1)}
               </Text>
             </Pressable>

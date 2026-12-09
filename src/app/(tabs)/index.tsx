@@ -13,6 +13,7 @@ import {
   trackProfile,
   weekDays,
 } from '@/model/home';
+import type { DayTrack } from '@/model/types';
 import {
   dateKey,
   levelLabel,
@@ -24,21 +25,43 @@ import {
   streak,
 } from '@/model/progress';
 import { useProgress } from '@/progress/store';
-import { theme } from '@/theme';
+import { dayColor, daySoft, levelColor, levelSoft, theme } from '@/theme';
 
-function Chip({ label }: { label: string }) {
+function Chip({ label, tint }: { label: string; tint?: string }) {
   return (
-    <View style={styles.chip}>
+    <View style={[styles.chip, tint ? { borderColor: tint, backgroundColor: `${tint}22` } : null]}>
       <Text style={styles.chipText}>{label}</Text>
     </View>
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, tint, soft }: { value: string; label: string; tint?: string; soft?: string }) {
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
+    <View style={[styles.stat, tint ? { borderColor: tint, backgroundColor: soft ?? theme.card } : null]}>
+      <Text style={[styles.statValue, tint ? { color: tint } : null]}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function TrackBlock({
+  track,
+  title,
+  highlights,
+}: {
+  track: DayTrack;
+  title: string;
+  highlights: string[];
+}) {
+  const tint = dayColor(track);
+  return (
+    <View style={[styles.profileBlock, { borderLeftColor: tint, backgroundColor: daySoft(track) }]}>
+      <Text style={[styles.profileTitle, { color: tint }]}>{title}</Text>
+      <View style={styles.chipRow}>
+        {highlights.map((chip) => (
+          <Chip key={`${track}-${chip}`} label={chip} tint={tint} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -66,6 +89,10 @@ export default function TodayScreen() {
   const orthoticRemaining = orthoticLeft(state.orthoticUses, now);
   const orthoticMinutes = nextOrthoticMinutes(state.orthoticUses.length);
   const ratings = recentRatings(state);
+  const levelTint = levelColor(state.activeLevel);
+  const levelWash = levelSoft(state.activeLevel);
+  const trackTint = dayColor(current.track);
+  const trackWash = daySoft(current.track);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -73,16 +100,28 @@ export default function TodayScreen() {
         <View style={styles.hero}>
           <Muted>{doneToday ? 'Session done for today' : 'Ready when you are'}</Muted>
           <Title>{days === 1 ? '1 day streak' : `${days} day streak`}</Title>
-          <Muted>{`${levelLabel(state.activeLevel)} program · ${current.label} today`}</Muted>
+          <View style={styles.heroMeta}>
+            <View style={[styles.metaPill, { backgroundColor: levelWash, borderColor: levelTint }]}>
+              <Text style={[styles.metaPillText, { color: levelTint }]}>{levelLabel(state.activeLevel)}</Text>
+            </View>
+            <View style={[styles.metaPill, { backgroundColor: trackWash, borderColor: trackTint }]}>
+              <Text style={[styles.metaPillText, { color: trackTint }]}>{current.label}</Text>
+            </View>
+          </View>
         </View>
 
         <View style={styles.statsRow}>
           <Stat value={String(sessions)} label="Days done" />
-          <Stat value={levelLabel(state.activeLevel)} label="Level" />
+          <Stat
+            value={levelLabel(state.activeLevel)}
+            label="Level"
+            tint={levelTint}
+            soft={levelWash}
+          />
           <Stat value={days === 0 ? '—' : String(days)} label="Streak" />
         </View>
 
-        <Card>
+        <Card style={{ borderColor: levelTint, borderWidth: 1, backgroundColor: levelWash }}>
           <View style={styles.rowBetween}>
             <Text style={styles.sectionTitle}>Level progress</Text>
             <Muted>
@@ -94,7 +133,12 @@ export default function TodayScreen() {
             </Muted>
           </View>
           <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${Math.round(progress * 100)}%`, backgroundColor: levelTint },
+              ]}
+            />
           </View>
           <Muted>
             {upcoming
@@ -109,20 +153,26 @@ export default function TodayScreen() {
             {week.map((day) => (
               <View key={day.key} style={styles.weekCell}>
                 <Text style={[styles.weekLabel, day.isToday ? styles.weekToday : null]}>{day.label}</Text>
-                <View style={[styles.weekDot, day.done ? styles.weekDotDone : null, day.isToday ? styles.weekDotToday : null]} />
+                <View
+                  style={[
+                    styles.weekDot,
+                    day.done ? { backgroundColor: trackTint, borderColor: trackTint } : null,
+                    day.isToday ? styles.weekDotToday : null,
+                  ]}
+                />
               </View>
             ))}
           </View>
         </Card>
 
-        <Card>
+        <Card style={{ borderLeftWidth: 3, borderLeftColor: trackTint, backgroundColor: trackWash }}>
           <View style={styles.rowBetween}>
-            <Text style={styles.sectionTitle}>Today · {current.label}</Text>
+            <Text style={[styles.sectionTitle, { color: trackTint }]}>Today · {current.label}</Text>
             <Muted>{`~${current.minutes} min`}</Muted>
           </View>
           <View style={styles.chipRow}>
             {current.chips.map((chip) => (
-              <Chip key={chip} label={chip} />
+              <Chip key={chip} label={chip} tint={trackTint} />
             ))}
           </View>
           <Muted>
@@ -140,22 +190,16 @@ export default function TodayScreen() {
         <Card>
           <Text style={styles.sectionTitle}>Day A / Day B</Text>
           <Muted>Same pec stretch every day. Neck, low back, wall work, and strength alternate.</Muted>
-          <View style={styles.profileBlock}>
-            <Text style={styles.profileTitle}>{`${profileA.label} · ~${profileA.minutes} min`}</Text>
-            <View style={styles.chipRow}>
-              {profileA.highlights.map((chip) => (
-                <Chip key={`a-${chip}`} label={chip} />
-              ))}
-            </View>
-          </View>
-          <View style={styles.profileBlock}>
-            <Text style={styles.profileTitle}>{`${profileB.label} · ~${profileB.minutes} min`}</Text>
-            <View style={styles.chipRow}>
-              {profileB.highlights.map((chip) => (
-                <Chip key={`b-${chip}`} label={chip} />
-              ))}
-            </View>
-          </View>
+          <TrackBlock
+            track="a"
+            title={`${profileA.label} · ~${profileA.minutes} min`}
+            highlights={profileA.highlights}
+          />
+          <TrackBlock
+            track="b"
+            title={`${profileB.label} · ~${profileB.minutes} min`}
+            highlights={profileB.highlights}
+          />
         </Card>
 
         {offer ? (
@@ -203,7 +247,15 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   page: { padding: 24, gap: 16, paddingBottom: 40 },
-  hero: { gap: 6 },
+  hero: { gap: 8 },
+  heroMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  metaPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  metaPillText: { fontSize: 13, fontWeight: '600' },
   statsRow: {
     flexDirection: 'row',
     gap: 10,
@@ -218,7 +270,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.line,
   },
-  statValue: { color: theme.text, fontSize: 20, fontWeight: '600' },
+  statValue: { color: theme.text, fontSize: 18, fontWeight: '600' },
   statLabel: { color: theme.muted, fontSize: 13 },
   sectionTitle: { color: theme.text, fontSize: 18, fontWeight: '500' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
@@ -244,7 +296,6 @@ const styles = StyleSheet.create({
     borderColor: theme.line,
     backgroundColor: 'transparent',
   },
-  weekDotDone: { backgroundColor: theme.accent, borderColor: theme.accent },
   weekDotToday: { borderColor: theme.text },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
@@ -256,6 +307,13 @@ const styles = StyleSheet.create({
     borderColor: theme.line,
   },
   chipText: { color: theme.text, fontSize: 13 },
-  profileBlock: { gap: 8, paddingTop: 4 },
-  profileTitle: { color: theme.text, fontSize: 16, fontWeight: '500' },
+  profileBlock: {
+    gap: 8,
+    paddingTop: 10,
+    paddingBottom: 10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderLeftWidth: 3,
+  },
+  profileTitle: { fontSize: 16, fontWeight: '600' },
 });

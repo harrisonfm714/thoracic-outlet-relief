@@ -3,9 +3,9 @@
 ## Confirmed
 
 - Home-screen web app via GitHub Pages. No Apple Developer account in this version.
-- Full written doses are timed. Neck rotation and flexion is 20 minutes. Levator scapulae is 10 minutes.
+- Timed Day A / Day B sessions stay under 30 minutes (excluding the neck orthotic).
+- Neck rotation and levator use shortened hold counts so the full daily session fits that cap; longer library variants stay available outside the timed plan.
 - Banded external rotation uses a 3-second pause, matching the other band drills on that sheet.
-- The internal-rotation band stays in the library and is not scheduled.
 - Level asks after 10 finished daily sessions, and again after 7 if you stay. It does not change by itself.
 - Form lines stay on the player: symmetry, heavy shoulders, long neck, and no upper-trap or neck takeover. Neck stretches tell the shoulders to stay down.
 - Work-mode 30-minute breaks are parked for a later native app.

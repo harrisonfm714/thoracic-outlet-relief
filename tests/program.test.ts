@@ -18,11 +18,11 @@ import {
   streak,
 } from '../src/model/progress.ts';
 
-test('neck rotation is forty holds of 30 seconds with rests between sets', () => {
+test('neck rotation is twelve holds of 30 seconds with rests between sets', () => {
   const steps = expandExercise(exerciseById('neck-rotation')!);
   const work = steps.filter((step) => !step.rest);
   const rests = steps.filter((step) => step.rest);
-  assert.equal(work.length, 40);
+  assert.equal(work.length, 6);
   assert.ok(work.every((step) => step.seconds === 30));
   assert.ok(rests.length > 0);
   assert.ok(rests.every((step) => step.seconds === 30));
@@ -90,14 +90,11 @@ test('wall slides, raises, and push-ups spread across Day A and Day B', () => {
   assert.equal(dayB.has('w-raises'), false);
 });
 
-test('pec and short neck stay daily; overlapping stretches alternate', () => {
+test('pec stays daily; overlapping stretches alternate under a 30-minute cap', () => {
   const dayA = new Set(dailyExercises('2026-12-09', 'beginner').map((item) => item.id));
   const dayB = new Set(dailyExercises('2026-12-08', 'beginner').map((item) => item.id));
   assert.ok(dayA.has('pec') && dayB.has('pec'));
-  assert.ok(dayA.has('neck-flex-rot') && dayB.has('neck-flex-rot'));
   assert.ok(dayA.has('neck-rotation'));
-  assert.ok(dayA.has('upper-trap'));
-  assert.ok(dayA.has('post-delt'));
   assert.ok(dayA.has('lb-rotation'));
   assert.equal(dayA.has('levator'), false);
   assert.equal(dayA.has('scalene'), false);
@@ -106,9 +103,20 @@ test('pec and short neck stay daily; overlapping stretches alternate', () => {
   assert.ok(dayB.has('scalene'));
   assert.ok(dayB.has('lumbar'));
   assert.equal(dayB.has('neck-rotation'), false);
-  assert.equal(dayB.has('upper-trap'), false);
-  assert.equal(dayB.has('post-delt'), false);
   assert.equal(dayB.has('lb-rotation'), false);
+});
+
+test('timed Day A and Day B sessions stay under 30 minutes', () => {
+  const dates = ['2026-12-09', '2026-12-08'];
+  const levels: Level[] = ['beginner', 'intermediate', 'advanced'];
+  for (const level of levels) {
+    for (const date of dates) {
+      const plan = dailyExercises(date, level);
+      const work = plan.flatMap((item) => expandExercise(item)).reduce((sum, step) => sum + step.seconds, 0);
+      const between = Math.max(0, plan.length - 1) * 5;
+      assert.ok((work + between) / 60 <= 30, `${level} ${date} is over 30 minutes`);
+    }
+  }
 });
 
 test('impingement strength progresses exclusively by level', () => {

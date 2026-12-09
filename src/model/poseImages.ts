@@ -20,6 +20,8 @@ const images: Record<string, number> = {
   // Lower-back extras without flyer photos keep prior stills.
   pigeon: require('../../assets/images/exercises/pigeon.jpg'),
   deepSquat: require('../../assets/images/exercises/deepSquat.jpg'),
+  lat: require('../../assets/images/exercises/lat.jpg'),
+  forearm: require('../../assets/images/exercises/forearm.jpg'),
   couch: require('../../assets/images/exercises/couch.jpg'),
   frog: require('../../assets/images/exercises/frog.jpg'),
   hyper: require('../../assets/images/exercises/hyper.jpg'),

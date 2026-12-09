@@ -18,6 +18,10 @@ function StickFigure({ name }: { name: string }) {
       ) : null}
       {name === 'band' || name === 'squeeze' ? <Path d="M52 40c20 16 36 16 56 0" stroke={theme.text} strokeWidth="2" fill="none" /> : null}
       {name === 'nerve' ? <Path d="M96 28c12 8 18 8 22 20" stroke={theme.text} strokeWidth="2" fill="none" /> : null}
+      {name === 'suboccipital' ? <Path d="M80 14c-6 8-4 12 0 14" stroke={theme.text} strokeWidth="2" fill="none" /> : null}
+      {name === 'openBook' || name === 'threadNeedle' ? (
+        <Path d="M52 48c18-18 38-18 56 0" stroke={theme.text} strokeWidth="2" fill="none" />
+      ) : null}
       <Line x1="80" y1="40" x2="52" y2="58" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
       <Line x1="80" y1="40" x2="108" y2="58" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />
       <Line x1="80" y1="78" x2="62" y2="108" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" />

@@ -95,16 +95,21 @@ test('pec stays daily; overlapping stretches alternate under a 30-minute cap', (
   const dayA = new Set(dailyExercises('2026-12-09', 'beginner').map((item) => item.id));
   const dayB = new Set(dailyExercises('2026-12-08', 'beginner').map((item) => item.id));
   assert.ok(dayA.has('pec') && dayB.has('pec'));
+  assert.ok(dayA.has('suboccipital') && dayB.has('suboccipital'));
   assert.ok(dayA.has('neck-rotation'));
   assert.ok(dayA.has('lb-rotation'));
+  assert.ok(dayA.has('open-book'));
   assert.equal(dayA.has('levator'), false);
   assert.equal(dayA.has('scalene'), false);
   assert.equal(dayA.has('lumbar'), false);
+  assert.equal(dayA.has('thread-needle'), false);
   assert.ok(dayB.has('levator'));
   assert.ok(dayB.has('scalene'));
   assert.ok(dayB.has('lumbar'));
+  assert.ok(dayB.has('thread-needle'));
   assert.equal(dayB.has('neck-rotation'), false);
   assert.equal(dayB.has('lb-rotation'), false);
+  assert.equal(dayB.has('open-book'), false);
 });
 
 test('timed Day A and Day B sessions stay under 30 minutes', () => {
@@ -184,6 +189,8 @@ test('lower back order is fixed', () => {
     'Frog stretch',
     'Pigeon',
     'Deep squat',
+    'Lat stretch',
+    'Forearm and wrist stretch',
     'Hyperextensions',
     'Ab-wheel rollouts',
     'Hanging leg raises',

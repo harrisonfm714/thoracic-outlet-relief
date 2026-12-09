@@ -189,7 +189,7 @@ export default function TodayScreen() {
 
         <Card>
           <Text style={styles.sectionTitle}>Day A / Day B</Text>
-          <Muted>Same pec stretch every day. Neck, low back, wall work, and strength alternate.</Muted>
+          <Muted>Pec and chin nods daily. Neck, thoracic twists, low back, wall work, and strength alternate.</Muted>
           <TrackBlock
             track="a"
             title={`${profileA.label} · ~${profileA.minutes} min`}
@@ -235,7 +235,7 @@ export default function TodayScreen() {
             <Text style={styles.sectionTitle}>Lower back & hips</Text>
             <Muted>{state.lowerBackDate ? state.lowerBackDate : 'Optional'}</Muted>
           </View>
-          <Muted>Couch, frog, pigeon, deep squat, then the strength finishers. Not part of the timed daily session.</Muted>
+          <Muted>Hips, lats, and forearms, then the strength finishers. Not part of the timed daily session.</Muted>
           <Button label="Start lower back" quiet onPress={() => router.push({ pathname: '/session', params: { track: 'lower' } })} />
         </Card>
 

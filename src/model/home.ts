@@ -54,6 +54,8 @@ function highlightFor(exercise: Exercise): string | null {
   if (exercise.family === 'scap') return 'Scap';
   if (exercise.family === 'wty') return 'Raises';
   if (exercise.id === 'pec') return 'Pec';
+  if (exercise.id === 'open-book' || exercise.id === 'thread-needle') return 'Thoracic';
+  if (exercise.id === 'suboccipital') return 'Suboccipitals';
   if (exercise.category === 'neck') return 'Neck';
   if (exercise.category === 'lowBack') return 'Low back';
   if (exercise.progression === 'impingement') return 'Strength';

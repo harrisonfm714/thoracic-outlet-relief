@@ -183,6 +183,7 @@ test('lower back order is fixed', () => {
     'Couch stretch',
     'Frog stretch',
     'Pigeon',
+    'Deep squat',
     'Hyperextensions',
     'Ab-wheel rollouts',
     'Hanging leg raises',

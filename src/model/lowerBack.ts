@@ -35,6 +35,17 @@ export const lowerBack: Exercise[] = [
     source: 'added',
   },
   {
+    id: 'deep-squat',
+    title: 'Deep squat',
+    category: 'lowBack',
+    level: 'beginner',
+    instruction: 'Feet flat, toes slightly out. Sink the hips as low as the heels stay down. Elbows inside the knees, chest tall. Hold a support if the heels lift.',
+    dose: { kind: 'hold', seconds: 45, sets: 2, sides: 'none' },
+    pose: 'deepSquat',
+    cue: 'stretch',
+    source: 'added',
+  },
+  {
     id: 'hyper',
     title: 'Hyperextensions',
     category: 'lowBack',

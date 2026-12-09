@@ -188,10 +188,10 @@ export default function TodayScreen() {
 
         <Card>
           <View style={styles.rowBetween}>
-            <Text style={styles.sectionTitle}>Lower back</Text>
+            <Text style={styles.sectionTitle}>Lower back & hips</Text>
             <Muted>{state.lowerBackDate ? state.lowerBackDate : 'Optional'}</Muted>
           </View>
-          <Muted>Separate track when you want it. Not part of the timed daily session.</Muted>
+          <Muted>Couch, frog, pigeon, deep squat, then the strength finishers. Not part of the timed daily session.</Muted>
           <Button label="Start lower back" quiet onPress={() => router.push({ pathname: '/session', params: { track: 'lower' } })} />
         </Card>
 

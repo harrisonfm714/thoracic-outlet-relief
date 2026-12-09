@@ -4,6 +4,7 @@ import test from 'node:test';
 import { expandExercise } from '../src/model/expand.ts';
 import { exerciseById, exercises } from '../src/model/exercises.ts';
 import { dayTrack } from '../src/model/cadence.ts';
+import { focusChips, todayCompleted, totalSessions, trackProfile, weekDays } from '../src/model/home.ts';
 import { lowerBackSteps, dailyExercises, flyerExercisesScheduledAtLevel } from '../src/model/plan.ts';
 import { movementPhase } from '../src/model/phase.ts';
 import type { Level } from '../src/model/types.ts';
@@ -219,4 +220,22 @@ test('orthotic duration and weekly cap', () => {
   assert.equal(orthoticLeft([], monday), 3);
   assert.equal(orthoticLeft([{ date: '2026-12-07' }, { date: '2026-12-08' }, { date: '2026-12-09' }], monday), 0);
   assert.equal(orthoticLeft([{ date: '2026-11-30' }], monday), 3);
+});
+
+test('home snapshot helpers summarize progress and day profiles', () => {
+  let state = emptyProgress();
+  state = recordDaily(state, '2026-12-08');
+  state = recordDaily(state, '2026-12-09');
+  assert.equal(totalSessions(state), 2);
+  assert.equal(todayCompleted(state, '2026-12-09'), true);
+  assert.equal(todayCompleted(state, '2026-12-10'), false);
+  const week = weekDays(state.completions, new Date(2026, 11, 9));
+  assert.equal(week.length, 7);
+  assert.ok(week.some((day) => day.done));
+  const dayA = trackProfile('beginner', 'a');
+  const dayB = trackProfile('beginner', 'b');
+  assert.ok(dayA.minutes <= 30 && dayB.minutes <= 30);
+  assert.ok(dayA.highlights.includes('Neck'));
+  assert.ok(dayB.highlights.includes('Neck'));
+  assert.ok(focusChips(dailyExercises('2026-12-09', 'beginner')).includes('Pec'));
 });

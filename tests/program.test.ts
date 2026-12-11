@@ -210,18 +210,25 @@ test('lower back order is fixed', () => {
   ]);
 });
 
-test('optional neck care is the Intermediate flyer isometrics', () => {
+test('neck isometrics return in Intermediate+ daily sessions and stay optional with the orthotic', () => {
   const titles = [...new Set(neckCareSteps().map((step) => step.title))];
   assert.deepEqual(titles, [
     'Isometric neck extension',
     'Isometric neck lateral extension',
     'Isometric neck flexion',
   ]);
-  for (const id of ['iso-extension', 'iso-lateral', 'iso-flexion'] as const) {
-    const dayA = dailyExercises('2026-12-08', 'intermediate').map((item) => item.id);
-    const dayB = dailyExercises('2026-12-09', 'intermediate').map((item) => item.id);
-    assert.equal(dayA.includes(id) || dayB.includes(id), false);
-  }
+  const beginner = new Set([
+    ...dailyExercises('2026-12-08', 'beginner'),
+    ...dailyExercises('2026-12-09', 'beginner'),
+  ].map((item) => item.id));
+  assert.equal(beginner.has('iso-extension'), false);
+  const dayA = dailyExercises('2026-12-09', 'intermediate').map((item) => item.id);
+  const dayB = dailyExercises('2026-12-08', 'intermediate').map((item) => item.id);
+  assert.ok(dayA.includes('iso-extension'));
+  assert.equal(dayA.includes('iso-lateral') || dayA.includes('iso-flexion'), false);
+  assert.ok(dayB.includes('iso-lateral'));
+  assert.ok(dayB.includes('iso-flexion'));
+  assert.equal(dayB.includes('iso-extension'), false);
 });
 
 test('level changes only when accepted', () => {

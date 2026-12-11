@@ -232,7 +232,7 @@ export default function TodayScreen() {
             <Text style={styles.sectionTitle}>Neck isometrics</Text>
             <Muted>{state.neckCareDate ? state.neckCareDate : 'Optional'}</Muted>
           </View>
-          <Muted>Extension, lateral, and flexion holds from the Intermediate flyer. Not part of the timed daily session.</Muted>
+          <Muted>Extension, lateral, and flexion from the Intermediate flyer. Also in Intermediate+ daily sessions; use here with the orthotic anytime.</Muted>
           <Button
             label="Start neck care"
             quiet

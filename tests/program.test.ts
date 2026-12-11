@@ -29,6 +29,18 @@ test('neck rotation is twelve holds of 30 seconds with rests between sets', () =
   assert.ok(rests.every((step) => step.seconds === 30));
 });
 
+test('both-side moves go left then right with no rest between sides', () => {
+  const steps = expandExercise(exerciseById('levator')!);
+  const labels = steps.map((step) => `${step.rest ? 'rest' : 'work'}:${step.detail}`);
+  assert.deepEqual(labels, [
+    'work:Left · hold 1 of 2',
+    'work:Right · hold 1 of 2',
+    'rest:Rest after set 1 of 2',
+    'work:Left · hold 2 of 2',
+    'work:Right · hold 2 of 2',
+  ]);
+});
+
 test('ulnar glide is fifteen 10-second reps with rests between sets', () => {
   const steps = expandExercise(exerciseById('ulnar')!);
   const work = steps.filter((step) => !step.rest);

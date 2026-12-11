@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { playCompleteChime } from '@/audio/completeChime';
 import { Pose } from '@/components/pose';
 import { Button, Muted, Screen, Title } from '@/components/ui';
+import { useForegroundSync } from '@/hooks/useForegroundSync';
+import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { dailySteps, lowerBackSteps, neckCareSteps } from '@/model/plan';
 import { dateKey } from '@/model/progress';
 import type { Step } from '@/model/types';
@@ -39,7 +41,14 @@ function stepsForTrack(track: 'daily' | 'lower' | 'neck', level: Parameters<type
   return dailySteps(dateKey(new Date()), level);
 }
 
+function remainingSeconds(endsAt: number | null): number {
+  if (endsAt == null) return 0;
+  return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+}
+
 export default function SessionScreen() {
+  useKeepScreenAwake();
+
   const { track } = useLocalSearchParams<{ track?: string }>();
   const session = sessionTrack(track);
   const { state } = useProgress();
@@ -60,6 +69,9 @@ export default function SessionScreen() {
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stepsRef = useRef(steps);
   const sessionRef = useRef(session);
+  const endsAtRef = useRef<number | null>(Date.now() + (steps[0]?.seconds ?? 0) * 1000);
+  const betweenEndsAtRef = useRef<number | null>(null);
+  const syncRef = useRef(() => {});
 
   useEffect(() => {
     indexRef.current = index;
@@ -96,6 +108,11 @@ export default function SessionScreen() {
     }
   }
 
+  function armStep(seconds: number) {
+    endsAtRef.current = Date.now() + seconds * 1000;
+    setLeft(seconds);
+  }
+
   function goToNextStep(from: number) {
     clearPending();
     const list = stepsRef.current;
@@ -106,9 +123,10 @@ export default function SessionScreen() {
     }
     const next = list[from + 1];
     armed.current = true;
+    betweenEndsAtRef.current = null;
     setBetween(null);
     setIndex(from + 1);
-    setLeft(next.seconds);
+    armStep(next.seconds);
     setRunning(true);
   }
 
@@ -117,8 +135,10 @@ export default function SessionScreen() {
     const finishedIds = new Set(list.slice(0, from + 1).map((item) => item.exerciseId));
     const total = new Set(list.map((item) => item.exerciseId)).size;
     const next = from < list.length - 1 ? list[from + 1] : undefined;
+    endsAtRef.current = null;
     setRunning(false);
     betweenArmed.current = true;
+    betweenEndsAtRef.current = Date.now() + BETWEEN_SECONDS * 1000;
     setBetween({
       finishedTitle: list[from].title,
       finishedNumber: finishedIds.size,
@@ -145,39 +165,49 @@ export default function SessionScreen() {
     goToNextStep(indexRef.current);
   }
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (betweenActiveRef.current) {
-        setBetweenLeft((current) => {
-          if (current > 1) return current - 1;
-          if (betweenArmed.current) {
-            betweenArmed.current = false;
-            pending.current = setTimeout(() => {
-              goToNextStep(indexRef.current);
-            }, 40);
-          }
-          return 0;
-        });
-        return;
+  function toggleRunning() {
+    if (runningRef.current) {
+      if (endsAtRef.current != null) setLeft(remainingSeconds(endsAtRef.current));
+      endsAtRef.current = null;
+      setRunning(false);
+      return;
+    }
+    setLeft((current) => {
+      endsAtRef.current = Date.now() + current * 1000;
+      return current;
+    });
+    setRunning(true);
+  }
+
+  syncRef.current = () => {
+    if (betweenActiveRef.current) {
+      const next = remainingSeconds(betweenEndsAtRef.current);
+      setBetweenLeft(next);
+      if (next === 0 && betweenArmed.current) {
+        betweenArmed.current = false;
+        pending.current = setTimeout(() => {
+          goToNextStep(indexRef.current);
+        }, 40);
       }
-      if (!runningRef.current) return;
-      setLeft((current) => {
-        if (current > 1) return current - 1;
-        if (armed.current) {
-          armed.current = false;
-          if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          if (autoRef.current) {
-            const from = indexRef.current;
-            pending.current = setTimeout(() => {
-              if (from !== indexRef.current || betweenActiveRef.current) return;
-              if (isExerciseComplete(from, stepsRef.current)) openBetween(from);
-              else goToNextStep(from);
-            }, 400);
-          }
-        }
-        return 0;
-      });
-    }, 1000);
+      return;
+    }
+    if (!runningRef.current || endsAtRef.current == null) return;
+    const next = remainingSeconds(endsAtRef.current);
+    setLeft(next);
+    if (next > 0 || !armed.current) return;
+    armed.current = false;
+    if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (!autoRef.current) return;
+    const from = indexRef.current;
+    pending.current = setTimeout(() => {
+      if (from !== indexRef.current || betweenActiveRef.current) return;
+      if (isExerciseComplete(from, stepsRef.current)) openBetween(from);
+      else goToNextStep(from);
+    }, 400);
+  };
+
+  useEffect(() => {
+    const timer = setInterval(() => syncRef.current(), 250);
     return () => {
       clearInterval(timer);
       if (pending.current) {
@@ -185,9 +215,9 @@ export default function SessionScreen() {
         pending.current = null;
       }
     };
-    // Mount-once session clock; live values are read from refs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useForegroundSync(() => syncRef.current());
 
   function skipExercise() {
     clearPending();
@@ -262,11 +292,12 @@ export default function SessionScreen() {
         <Muted>{step.detail}</Muted>
         {step.rest ? <Muted>{step.instruction}</Muted> : null}
         <Text style={{ color: theme.text, fontSize: 72, fontVariant: ['tabular-nums'], textAlign: 'center' }}>{clock}</Text>
-        <Button label={running ? 'Pause' : 'Resume'} quiet onPress={() => setRunning((value) => !value)} />
+        <Button label={running ? 'Pause' : 'Resume'} quiet onPress={toggleRunning} />
         <Button
           label={step.rest ? 'Skip rest' : 'Next'}
           onPress={() => {
             if (left > 0) armed.current = false;
+            endsAtRef.current = null;
             finishStep(index);
           }}
         />

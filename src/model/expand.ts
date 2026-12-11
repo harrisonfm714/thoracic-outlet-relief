@@ -12,27 +12,67 @@ function groups(exercise: Exercise): string[] {
   return [''];
 }
 
+function pushWork(steps: Step[], exercise: Exercise, group: string, set: number, n: number): void {
+  const dose = exercise.dose;
+  const total = dose.kind === 'hold' ? dose.sets : dose.reps;
+  const indexLabel = dose.kind === 'hold' ? `hold ${set} of ${total}` : `rep ${n} of ${total}`;
+  const setLabel = dose.kind === 'reps' && dose.sets > 1 ? ` · set ${set} of ${dose.sets}` : '';
+  const detail = [group, `${indexLabel}${setLabel}`].filter(Boolean).join(' · ');
+  steps.push({
+    exerciseId: exercise.id,
+    title: exercise.title,
+    instruction: exercise.instruction,
+    form: formLine(exercise.cue, detail),
+    detail,
+    seconds: dose.seconds,
+    pose: exercise.pose,
+  });
+}
+
+function pushRest(steps: Step[], exercise: Exercise, detail: string): void {
+  steps.push({
+    exerciseId: exercise.id,
+    title: exercise.title,
+    instruction: 'Stay easy. Shake out if you need to. Next set starts after this pause.',
+    form: 'Breathe. Shoulders heavy. No forcing.',
+    detail,
+    seconds: REST_SECONDS,
+    pose: exercise.pose,
+    rest: true,
+  });
+}
+
+/** Left then right with no rest between sides — the idle side recovers while the other works. */
+function expandBothSides(exercise: Exercise): Step[] {
+  const dose = exercise.dose;
+  const steps: Step[] = [];
+  const sides = ['Left', 'Right'];
+
+  for (let set = 1; set <= dose.sets; set++) {
+    for (const side of sides) {
+      const count = dose.kind === 'hold' ? 1 : dose.reps;
+      for (let n = 1; n <= count; n++) {
+        pushWork(steps, exercise, side, set, n);
+      }
+    }
+    if (set < dose.sets) {
+      pushRest(steps, exercise, `Rest after set ${set} of ${dose.sets}`);
+    }
+  }
+  return steps;
+}
+
 export function expandExercise(exercise: Exercise): Step[] {
+  if (exercise.dose.sides === 'both') return expandBothSides(exercise);
+
   const dose = exercise.dose;
   const steps: Step[] = [];
   const groupList = groups(exercise);
   groupList.forEach((group, groupIndex) => {
     for (let set = 1; set <= dose.sets; set++) {
       const count = dose.kind === 'hold' ? 1 : dose.reps;
-      const total = dose.kind === 'hold' ? dose.sets : dose.reps;
       for (let n = 1; n <= count; n++) {
-        const indexLabel = dose.kind === 'hold' ? `hold ${set} of ${total}` : `rep ${n} of ${total}`;
-        const setLabel = dose.kind === 'reps' && dose.sets > 1 ? ` · set ${set} of ${dose.sets}` : '';
-        const detail = [group, `${indexLabel}${setLabel}`].filter(Boolean).join(' · ');
-        steps.push({
-          exerciseId: exercise.id,
-          title: exercise.title,
-          instruction: exercise.instruction,
-          form: formLine(exercise.cue, detail),
-          detail,
-          seconds: dose.seconds,
-          pose: exercise.pose,
-        });
+        pushWork(steps, exercise, group, set, n);
       }
 
       const lastGroup = groupIndex === groupList.length - 1;
@@ -44,16 +84,7 @@ export function expandExercise(exercise: Exercise): Step[] {
         ]
           .filter(Boolean)
           .join(' · ');
-        steps.push({
-          exerciseId: exercise.id,
-          title: exercise.title,
-          instruction: 'Stay easy. Shake out if you need to. Next set starts after this pause.',
-          form: 'Breathe. Shoulders heavy. No forcing.',
-          detail: restDetail,
-          seconds: REST_SECONDS,
-          pose: exercise.pose,
-          rest: true,
-        });
+        pushRest(steps, exercise, restDetail);
       }
     }
   });
